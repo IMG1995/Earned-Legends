@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "classes": [
+    {
+      "id": "avatar-of-frost",
+      "name": "The Last Winter",
+      "description": "Freeze the whole field, shatter it with novas, then act again.",
+      "tier": 3,
+      "stats": {
+        "might": 4,
+        "dexterity": 8,
+        "vitality": 12,
+        "intelligence": 20,
+        "reflex": 6
+      },
+      "skills": [
+        "Master Of Ice",
+        "Mass Freeze",
+        "Icefall"
+      ],
+      "equipment": {
+        "armor": "Ice Garb",
+        "mainHand": "Gemstone Cane",
+        "ring": "Sapphire Ring",
+        "amulet": "Moonstone Necklace"
+      },
+      "appearanceFrom": "Mage",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "glacial-bulwark",
+      "name": "Permafrost Colossus",
+      "description": "Intelligence becomes armor, and armor becomes cold damage.",
+      "tier": 3,
+      "stats": {
+        "might": 4,
+        "dexterity": 4,
+        "vitality": 16,
+        "intelligence": 20,
+        "reflex": 6
+      },
+      "skills": [
+        "Invulnerable Winter",
+        "Diamond Ice",
+        "Body and Soul",
+        "Chain Frost"
+      ],
+      "equipment": {
+        "armor": "Breastplate",
+        "mainHand": "Dwarven Spellhammer",
+        "offHand": "Wooden Buckler",
+        "ring": "Sapphire Ring"
+      },
+      "appearanceFrom": "Bulwark",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "avatar-of-storm",
+      "name": "Skybreaker",
+      "description": "Two actions a turn, and every spark can call down another bolt.",
+      "tier": 3,
+      "stats": {
+        "might": 4,
+        "dexterity": 8,
+        "vitality": 12,
+        "intelligence": 20,
+        "reflex": 6
+      },
+      "skills": [
+        "Conduit",
+        "Energy Cannon",
+        "Stormbringer I"
+      ],
+      "equipment": {
+        "armor": "Canary Coat",
+        "mainHand": "Gemstone Wand Rod",
+        "ring": "Conduit Ring",
+        "amulet": "Memory Locket"
+      },
+      "appearanceFrom": "Elemental Conduit",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "stormcrit",
+      "name": "Stormjudge",
+      "description": "Intelligence is crit. Overload guarantees it.",
+      "tier": 3,
+      "stats": {
+        "might": 4,
+        "dexterity": 10,
+        "vitality": 10,
+        "intelligence": 20,
+        "reflex": 6
+      },
+      "skills": [
+        "Heavy Rains",
+        "Overload",
+        "Storm Brewing",
+        "Chain Lightning"
+      ],
+      "equipment": {
+        "armor": "Canary Tunic",
+        "mainHand": "Conduit Rod",
+        "ring": "Topaz Ring",
+        "amulet": "Memory Locket"
+      },
+      "appearanceFrom": "The Mad Mage",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "stormfrost",
+      "name": "Whiteout",
+      "description": "Ice buys actions, lightning spends them.",
+      "tier": 3,
+      "stats": {
+        "might": 4,
+        "dexterity": 8,
+        "vitality": 12,
+        "intelligence": 20,
+        "reflex": 6
+      },
+      "skills": [
+        "Conduit",
+        "Master Of Ice",
+        "Deep Freeze",
+        "Chain Lightning"
+      ],
+      "equipment": {
+        "armor": "Enchanter's Robe",
+        "mainHand": "Dragon Fist",
+        "ring": "Amber Ring",
+        "amulet": "Amber Necklace"
+      },
+      "appearanceFrom": "Elemental Conduit",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "deadeye",
+      "name": "Horizon's End",
+      "description": "Stand still, stand far away, and ignore their armor.",
+      "tier": 3,
+      "stats": {
+        "might": 8,
+        "dexterity": 20,
+        "vitality": 10,
+        "intelligence": 4,
+        "reflex": 8
+      },
+      "skills": [
+        "Slaying Shot",
+        "Ranger's Gift I",
+        "Patient Hunter"
+      ],
+      "equipment": {
+        "armor": "Olive Coat",
+        "mainHand": "Flintlock Rifle",
+        "ring": "Brass Loop",
+        "amulet": "Eagle Charm"
+      },
+      "appearanceFrom": "Sniper",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "gunslinger",
+      "name": "Sixgun Revenant",
+      "description": "Two pistols, a fistful of free shots, and a mark that grows with each.",
+      "tier": 3,
+      "stats": {
+        "might": 8,
+        "dexterity": 20,
+        "vitality": 10,
+        "intelligence": 4,
+        "reflex": 8
+      },
+      "skills": [
+        "Marked Prey",
+        "Quick Draw",
+        "Quick Hands",
+        "Dual-Wield Mastery"
+      ],
+      "equipment": {
+        "armor": "Outlaw Coat",
+        "mainHand": "Iron Pistol",
+        "offHand": "Flintlock Pistol",
+        "ring": "Opal Ring"
+      },
+      "appearanceFrom": "Outlaw",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "avatar-of-night",
+      "name": "The Hollow Moon",
+      "description": "Double the health, turn the health into shadow damage, drink it back.",
+      "tier": 3,
+      "stats": {
+        "might": 4,
+        "dexterity": 6,
+        "vitality": 22,
+        "intelligence": 12,
+        "reflex": 6
+      },
+      "skills": [
+        "Child of the Abyss",
+        "Endless Night",
+        "Soul Crush",
+        "Thirst I"
+      ],
+      "equipment": {
+        "armor": "Stone Wraps",
+        "mainHand": "Bloodletter",
+        "ring": "Blighted Band",
+        "amulet": "Heart Pendant"
+      },
+      "appearanceFrom": "Shadow",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "dragonblood-lycan",
+      "name": "Fangwyrm",
+      "description": "Two Tier 5 beasts in one body. Tear in as a Dire Werewolf, finish as a dragon.",
+      "tier": 3,
+      "stats": {
+        "might": 18,
+        "dexterity": 8,
+        "vitality": 14,
+        "intelligence": 4,
+        "reflex": 6
+      },
+      "skills": [
+        "Shapeshift Dire Werewolf",
+        "Shapeshift Dragonkin",
+        "Skin Walker"
+      ],
+      "equipment": {
+        "armor": "Animal Furs",
+        "mainHand": "Blade Fist",
+        "offHand": "Steel Knuckles",
+        "amulet": "Wolf Charm"
+      },
+      "appearanceFrom": "Lycan",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "bone-martyr",
+      "name": "The Bone Martyr",
+      "description": "Raise the dead for free, then blow them up.",
+      "tier": 3,
+      "stats": {
+        "might": 14,
+        "dexterity": 4,
+        "vitality": 10,
+        "intelligence": 16,
+        "reflex": 6
+      },
+      "skills": [
+        "Lich Lord",
+        "Raise Skeletal Mage",
+        "Raise Skeletal Warrior",
+        "Raise Skeletal Archer"
+      ],
+      "equipment": {
+        "armor": "Enchanter's Robe",
+        "mainHand": "Bone Shard",
+        "ring": "Blighted Band",
+        "amulet": "Trainer's Pendant"
+      },
+      "appearanceFrom": "Shadow",
+      "unlock": {
+        "difficulty": 6
+      }
+    },
+    {
+      "id": "wild-hunt",
+      "name": "The Wild Hunt",
+      "description": "Call the biggest beasts in the forest and grow stronger with every one.",
+      "tier": 3,
+      "stats": {
+        "might": 14,
+        "dexterity": 8,
+        "vitality": 8,
+        "intelligence": 14,
+        "reflex": 6
+      },
+      "skills": [
+        "Nature Summoning III",
+        "Ecosystem",
+        "Nature Summoning II",
+        "Faerie Swarm"
+      ],
+      "equipment": {
+        "armor": "Traveler's Coat",
+        "mainHand": "Gemstone Ritual Staff",
+        "ring": "Trainer's Band",
+        "amulet": "Trainer's Pendant"
+      },
+      "appearanceFrom": "Lycan",
+      "unlock": {
+        "difficulty": 6
+      }
+    }
+  ]
+}

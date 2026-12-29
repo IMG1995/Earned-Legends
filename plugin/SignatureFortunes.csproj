@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>SignatureFortunes</AssemblyName>
+    <Version>1.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CS0436;MSB3277</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Folders holding the game's Managed DLLs and BepInEx/core. Override with -p:ManagedDir=... -p:CoreDir=... -->
+    <ManagedDir Condition="'$(ManagedDir)'==''">C:\Program Files (x86)\Steam\steamapps\common\Stolen Realm\Stolen Realm_Data\Managed</ManagedDir>
+    <CoreDir Condition="'$(CoreDir)'==''">$(AppData)\Thunderstore Mod Manager\DataFolder\StolenRealm\profiles\Default\BepInEx\core</CoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Plugin.cs" />
+    <Reference Include="$(CoreDir)/BepInEx.dll;$(CoreDir)/0Harmony.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/Assembly-CSharp.dll;$(ManagedDir)/Assembly-CSharp-firstpass.dll;$(ManagedDir)/Sirenix.*.dll;$(ManagedDir)/UnityEngine*.dll;$(ManagedDir)/Unity.TextMeshPro.dll;$(ManagedDir)/UniTask.dll" Private="false" />
+  </ItemGroup>
+</Project>
