@@ -12,10 +12,10 @@ using UnityEngine;
 namespace SignatureFortunes
 {
     /// <summary>
-    /// Gives each custom roguelike class a permanent, built-in fortune that uses no fortune slot.
+    /// Gives each custom roguelike class one or more permanent, built-in fortunes that use no fortune slot.
     /// The fortune is the game's own status, so it levels, grants skills and syncs as normal.
     /// </summary>
-    [BepInPlugin(Id, "Signature Fortunes", "1.1.0")]
+    [BepInPlugin(Id, "Signature Fortunes", "1.4.0")]
     [BepInDependency("bfivealive.stolenrealm.roguelikeclassesmod", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -30,7 +30,7 @@ namespace SignatureFortunes
 
             // Applied one at a time, so a game update that breaks one leaves the rest working.
             var harmony = new Harmony(Id);
-            foreach (Type patch in new[] { typeof(SyncPatch), typeof(LoadPatch), typeof(TilePatch), typeof(TooltipPatch), typeof(EquipPatch) })
+            foreach (Type patch in new[] { typeof(SyncPatch), typeof(LoadPatch), typeof(TilePatch), typeof(TierLabelPatch), typeof(TooltipPatch), typeof(EquipPatch) })
             {
                 try { harmony.PatchAll(patch); }
                 catch (Exception e) { Log.LogError(patch.Name + " could not be applied: " + e); }
@@ -57,15 +57,33 @@ namespace SignatureFortunes
             new[] { "gunslinger",        "Sixgun Revenant",      "Point Blank" },
             new[] { "avatar-of-night",   "The Hollow Moon",      "Drop of Shadow" },
             new[] { "dragonblood-lycan", "Fangwyrm",             "Bloodied Bargain" },
-            new[] { "bone-martyr",       "The Bone Martyr",      "Unholy Sacrifice" },
+            new[] { "bone-martyr",       "The Bone Martyr",      "Unholy Sacrifice; Drop of Shadow" },
             new[] { "wild-hunt",         "The Wild Hunt",        "Mark of the Alpha" },
+            new[] { SuperMadMage,        "The Archmage",         "Elemental Equilibrium; Soul of Fire; Frozen Lich Heart" },
+            new[] { Bergelmir,           "Bergelmir",            "Strength of the Ymir; Blessing of the Mountain; Emblem of the Iron Fortress" },
         };
+
+        // Now called The Archmage. The id stays, so characters made before the rename still load.
+        private const string SuperMadMage = "super-mad-mage";
+
+        private const string Bergelmir = "bergelmir";
+
+        // Some of their skills, found by asset name because some displayed names are uncertain. The class file
+        // cannot do that, and one name it does not know would drop the whole class.
+        private static readonly Dictionary<string, string[]> ExtraSkills = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            { SuperMadMage, new[] { "LTN_3_P2_Energy Shield", "FIRE_5_P1_Flame Lash", "LTN_5_P2_Thunder Struck" } },
+            { Bergelmir, new[] { "WAR_5_P1_Colossus", "WAR_5_P2_Indestructible", "Evolution", "WAR_5_A2_Unyielding Contender",
+                                 "WAR_4_P3_Executioner", "WAR_3_P3_Two-Handed Mastery", "WAR_2_A7_Charge", "WAR_1_A3_Fracture" } },
+        };
+
+        private static readonly ActionStatusInfo[] None = new ActionStatusInfo[0];
 
         private static readonly Dictionary<string, ConfigEntry<string>> Entries =
             new Dictionary<string, ConfigEntry<string>>(StringComparer.Ordinal);
 
-        private static readonly Dictionary<string, ActionStatusInfo> Resolved =
-            new Dictionary<string, ActionStatusInfo>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, ActionStatusInfo[]> Resolved =
+            new Dictionary<string, ActionStatusInfo[]>(StringComparer.Ordinal);
 
         private static readonly Dictionary<SpecialPresetInfo, ActionStatusInfo> Tiles =
             new Dictionary<SpecialPresetInfo, ActionStatusInfo>();
@@ -77,43 +95,82 @@ namespace SignatureFortunes
             foreach (string[] d in Defaults)
             {
                 Entries[d[0]] = config.Bind("Fortunes", d[0], d[2],
-                    "Built-in fortune for " + d[1] + ". Any name from SignatureFortunes-list.txt; leave empty for none. Restart the game after changing it.");
+                    "Built-in fortune for " + d[1] + ". Any name from SignatureFortunes-list.txt, several separated by semicolons; leave empty for none. Restart the game after changing it.");
             }
         }
 
-        internal static ActionStatusInfo For(CharacterPresetFile preset)
+        private static string IdOf(CharacterPresetFile preset)
         {
-            if (preset == null || preset.name == null || !preset.name.StartsWith(PresetPrefix, StringComparison.Ordinal))
-                return null;
+            return preset == null || preset.name == null || !preset.name.StartsWith(PresetPrefix, StringComparison.Ordinal)
+                ? null : preset.name.Substring(PresetPrefix.Length);
+        }
 
-            string id = preset.name.Substring(PresetPrefix.Length);
-            if (!Entries.TryGetValue(id, out ConfigEntry<string> entry) || string.IsNullOrWhiteSpace(entry.Value))
-                return null;
+        internal static ActionStatusInfo[] For(CharacterPresetFile preset)
+        {
+            string id = IdOf(preset);
+            if (id == null || !Entries.TryGetValue(id, out ConfigEntry<string> entry) || string.IsNullOrWhiteSpace(entry.Value))
+                return None;
 
-            if (Resolved.TryGetValue(id, out ActionStatusInfo known))
+            if (Resolved.TryGetValue(id, out ActionStatusInfo[] known))
                 return known;
 
             if (Game.Instance == null || Game.Instance.ActionStatuses == null || Game.Instance.ActionStatuses.Count == 0)
-                return null; // game data not loaded yet; ask again later
+                return None; // game data not loaded yet; ask again later
 
             // Read the full list rather than Game.Fortunes: that property caches its first answer,
             // and asking too early would leave the game itself with an empty fortune list.
             ActionStatusInfo[] fortunes = Game.Instance.ActionStatuses
                 .Where(s => s != null && s.StatusType == StatusType.Fortune).ToArray();
             if (fortunes.Length == 0)
-                return null;
+                return None;
 
             WriteList(fortunes);
 
-            string wanted = entry.Value.Trim();
-            ActionStatusInfo found = fortunes.FirstOrDefault(f => f != null && Matches(f, wanted));
-            if (found == null)
-                Plugin.Log.LogWarning("No fortune called '" + wanted + "' for class " + id + "; it gets none. See SignatureFortunes-list.txt.");
-            else
-                Plugin.Log.LogInfo(id + " has the built-in fortune " + found.Name + ".");
+            var found = new List<ActionStatusInfo>();
+            foreach (string wanted in entry.Value.Split(';').Select(n => n.Trim()).Where(n => n.Length > 0))
+            {
+                ActionStatusInfo match = fortunes.FirstOrDefault(f => Matches(f, wanted));
+                if (match == null)
+                    Plugin.Log.LogWarning("No fortune called '" + wanted + "' for class " + id + "; skipped. See SignatureFortunes-list.txt.");
+                else if (!found.Contains(match))
+                {
+                    found.Add(match);
+                    Plugin.Log.LogInfo(id + " has the built-in fortune " + match.Name + ".");
+                }
+            }
 
-            Resolved[id] = found;
-            return found;
+            return Resolved[id] = found.ToArray();
+        }
+
+        /// <summary>Adds the skills that are looked up by asset name to the class, once.</summary>
+        internal static void AddSkills(CharacterPresetFile preset)
+        {
+            string id = IdOf(preset);
+            if (id == null || !ExtraSkills.TryGetValue(id, out string[] wanted) || Game.Instance == null || Game.Instance.Skills == null || Game.Instance.Skills.Count == 0)
+                return;
+
+            SkillInfo[] current = preset.StartingSkills ?? new SkillInfo[0];
+            var added = new List<SkillInfo>();
+            foreach (string asset in wanted)
+            {
+                SkillInfo skill = Game.Instance.Skills.FirstOrDefault(s => s != null && string.Equals(s.name, asset, StringComparison.OrdinalIgnoreCase))
+                    ?? Game.Instance.Skills.FirstOrDefault(s => s != null && string.Equals(s.SkillName, asset.Substring(asset.LastIndexOf('_') + 1), StringComparison.OrdinalIgnoreCase));
+                if (skill == null)
+                    Plugin.Log.LogWarning("No skill asset called '" + asset + "'; " + id + " starts without it.");
+                else if (!current.Contains(skill))
+                {
+                    added.Add(skill);
+                    Plugin.Log.LogInfo(id + " starts with " + skill.SkillName + ".");
+                }
+            }
+            if (added.Count > 0)
+                preset.StartingSkills = current.Concat(added).ToArray();
+        }
+
+        internal static string TierLabel(CharacterPresetFile preset)
+        {
+            string id = IdOf(preset);
+            return id == SuperMadMage || id == Bergelmir ? "Tier 7" : null;
         }
 
         private static bool Matches(ActionStatusInfo f, string wanted)
@@ -142,41 +199,89 @@ namespace SignatureFortunes
             }
         }
 
-        /// <summary>Puts the built-in fortune on the character, once, at the character's level.</summary>
+        /// <summary>Puts the built-in fortunes on the character, once each, at the character's level.</summary>
         internal static void Apply(Character character)
         {
             if (character == null)
                 return;
 
-            ActionStatusInfo info = For(character.CharacterPresetFile);
-            if (info == null || character.ActionStatuses.Any(s => s != null && s.ActionStatusInfo == info))
-                return;
+            foreach (ActionStatusInfo info in For(character.CharacterPresetFile))
+            {
+                if (character.ActionStatuses.Any(s => s != null && s.ActionStatusInfo == info))
+                    continue;
 
-            GameLogic.instance.CreateActionStatus(character, character, info, PersistentDurationType.Permanent,
-                hidePopupText: true, level: Mathf.Clamp(character.Level, 1f, MaxFortuneLevel));
+                GameLogic.instance.CreateActionStatus(character, character, info, PersistentDurationType.Permanent,
+                    hidePopupText: true, level: Mathf.Clamp(character.Level, 1f, MaxFortuneLevel));
+            }
         }
 
-        /// <summary>Lists the fortune among the passives on the class tile. Display only.</summary>
+        /// <summary>
+        /// The game equips the starting gear before the fortunes are on. Without Strength of the Ymir the second
+        /// two-handed weapon pushes the first into the bag, so both are put on again once the fortune is there.
+        /// Only for a new character: on a loaded one the player's own choice of weapons stands.
+        /// </summary>
+        internal static void EquipBothTwoHanders(Character character)
+        {
+            CharacterPresetFile preset = character?.CharacterPresetFile;
+            if (IdOf(preset) == null || !(preset.MainHand is WeaponInfo main) || !(preset.OffHand is WeaponInfo off)
+                || !main.IsTwoHanded || !off.IsTwoHanded || character.IsDualWielding2H)
+                return;
+
+            if (!character.CanDualWield2H)
+            {
+                Plugin.Log.LogWarning(preset.PresetName + " cannot dual wield two-handed weapons; the second one stays in the bag.");
+                return;
+            }
+
+            Item first = character.Items.FirstOrDefault(i => i != null && i.ItemInfo == main);
+            Item second = character.Items.FirstOrDefault(i => i != null && i != first && i.ItemInfo == off);
+            if (first == null || second == null)
+            {
+                Plugin.Log.LogWarning(preset.PresetName + ": a starting weapon is missing from the bag.");
+                return;
+            }
+
+            if (first.equipped)
+                character.UnequipItem(first, false);
+            if (second.equipped)
+                character.UnequipItem(second, false);
+            character.EquipItem(first, false);
+            character.EquipItem(second, false);
+
+            // Taking a weapon off clears its attack from the skill bar, so the main one goes back where the game puts it.
+            if (main.BasicSkill != null && main.BasicSkill.ActionsGranted.Length > 0)
+                character.EquippedActionSlotsDict[main.BasicSkill.ActionsGranted[0]] = new List<(int, int)> { (1, 0) };
+            character.QueueCharacterSave();
+
+            Plugin.Log.LogInfo(preset.PresetName + (character.IsDualWielding2H ? " starts with both weapons in hand." : " could not take both weapons in hand."));
+        }
+
+        /// <summary>Lists the fortunes among the passives on the class tile. Display only.</summary>
         internal static void AddToTile(CharacterPresetFile preset)
         {
-            ActionStatusInfo info = For(preset);
-            if (info == null)
+            ActionStatusInfo[] infos = For(preset);
+            if (infos.Length == 0)
                 return;
 
             SpecialPresetInfo[] current = preset.SpecialPresetInfo ?? new SpecialPresetInfo[0];
             if (current.Any(p => p != null && Tiles.ContainsKey(p)))
                 return;
 
-            var tile = new SpecialPresetInfo
+            var tiles = new List<SpecialPresetInfo>();
+            foreach (ActionStatusInfo info in infos)
             {
-                Icon = info.StatusIcon,
-                Title = info.Name,
-                Description = info.Description,
-                SkillTriggers = new SkillTrigger[0],
-                CharacterEffects = new CharacterEffectInfo[0]
-            };
-            Tiles[tile] = info;
-            preset.SpecialPresetInfo = current.Concat(new[] { tile }).ToArray();
+                var tile = new SpecialPresetInfo
+                {
+                    Icon = info.StatusIcon,
+                    Title = info.Name,
+                    Description = info.Description,
+                    SkillTriggers = new SkillTrigger[0],
+                    CharacterEffects = new CharacterEffectInfo[0]
+                };
+                Tiles[tile] = info;
+                tiles.Add(tile);
+            }
+            preset.SpecialPresetInfo = current.Concat(tiles).ToArray();
         }
 
         internal static ActionStatusInfo FromTile(SpecialPresetInfo tile)
@@ -197,10 +302,18 @@ namespace SignatureFortunes
     [HarmonyPatch]
     internal static class SyncPatch
     {
+        [HarmonyPatch(typeof(Character), nameof(Character.SyncCharacterToPreset))]
+        [HarmonyPrefix]
+        private static void BeforeSync(CharacterPresetFile __0) => Guard.Safely("Adding the extra skills", () => Signatures.AddSkills(__0));
+
         // Creation, and "retry with the same setup".
         [HarmonyPatch(typeof(Character), nameof(Character.SyncCharacterToPreset))]
         [HarmonyPostfix]
-        private static void AfterSync(Character __instance) => Guard.Safely("Adding the built-in fortune", () => Signatures.Apply(__instance));
+        private static void AfterSync(Character __instance)
+        {
+            Guard.Safely("Adding the built-in fortune", () => Signatures.Apply(__instance));
+            Guard.Safely("Equipping both two-handed weapons", () => Signatures.EquipBothTwoHanders(__instance));
+        }
     }
 
     [HarmonyPatch]
@@ -218,7 +331,39 @@ namespace SignatureFortunes
     {
         [HarmonyPatch(typeof(CharacterPresetTile), nameof(CharacterPresetTile.CharacterPresetFile), MethodType.Setter)]
         [HarmonyPrefix]
-        private static void BeforeTile(CharacterPresetFile value) => Guard.Safely("Showing the built-in fortune", () => Signatures.AddToTile(value));
+        private static void BeforeTile(CharacterPresetFile value)
+        {
+            Guard.Safely("Adding the extra skills", () => Signatures.AddSkills(value));
+            Guard.Safely("Showing the built-in fortune", () => Signatures.AddToTile(value));
+        }
+    }
+
+    [HarmonyPatch]
+    internal static class TierLabelPatch
+    {
+        private static readonly Dictionary<CharacterPresetTile, string> Originals = new Dictionary<CharacterPresetTile, string>();
+
+        // The game has three tiers, so a higher one can only be a label. Tiles can be reused,
+        // so one that was relabelled gets its own text back when it shows another class.
+        [HarmonyPatch(typeof(CharacterPresetTile), nameof(CharacterPresetTile.CharacterPresetFile), MethodType.Setter)]
+        [HarmonyPostfix]
+        private static void AfterTile(CharacterPresetTile __instance, CharacterPresetFile value) => Guard.Safely("Setting the tier label", () =>
+        {
+            if (__instance.TierText == null)
+                return;
+            string label = Signatures.TierLabel(value);
+            if (label != null)
+            {
+                if (!Originals.ContainsKey(__instance))
+                    Originals[__instance] = __instance.TierText.text;
+                __instance.TierText.text = label;
+            }
+            else if (Originals.TryGetValue(__instance, out string original))
+            {
+                __instance.TierText.text = original;
+                Originals.Remove(__instance);
+            }
+        });
     }
 
     [HarmonyPatch]
@@ -257,8 +402,11 @@ namespace SignatureFortunes
         {
             try
             {
-                ActionStatusInfo info = Signatures.For(GameLogic.instance.CurrentlySelectedCharacter?.CharacterPresetFile);
-                if (info == null || fortuneSlot?.FortuneSaveData == null || fortuneSlot.FortuneSaveData.Guid != info.Guid.ToString())
+                if (fortuneSlot?.FortuneSaveData == null)
+                    return true;
+                ActionStatusInfo info = Signatures.For(GameLogic.instance.CurrentlySelectedCharacter?.CharacterPresetFile)
+                    .FirstOrDefault(f => f.Guid.ToString() == fortuneSlot.FortuneSaveData.Guid);
+                if (info == null)
                     return true;
                 ConfirmWindow.Instance.ShowPopupMessage("Cannot Equip Fortune", "This class already has " + info.Name + " built in.");
                 return false;

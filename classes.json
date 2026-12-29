@@ -315,6 +315,65 @@
       "unlock": {
         "difficulty": 6
       }
+    },
+    {
+      "id": "super-mad-mage",
+      "name": "The Archmage",
+      "description": "Tier 7. Master of fire, ice and lightning. Starts with the knowledge, not the gear.",
+      "tier": 3,
+      "stats": {
+        "might": 25,
+        "dexterity": 10,
+        "vitality": 20,
+        "intelligence": 35,
+        "reflex": 10
+      },
+      "skills": [
+        "Fireball",
+        "Twister",
+        "Frost Nova",
+        "Deep Freeze",
+        "Heavy Rains",
+        "Icefall",
+        "Master Of Ice",
+        "Conduit"
+      ],
+      "equipment": {
+        "head": "Magus Hat",
+        "mainHand": "Gemstone Wand",
+        "offHand": "Gemstone Wand"
+      },
+      "appearanceFrom": "The Mad Mage",
+      "unlock": {
+        "difficulty": 7
+      }
+    },
+    {
+      "id": "bergelmir",
+      "name": "Bergelmir",
+      "description": "Tier 7. Last of the frost giants, a two-handed weapon in each fist. Every blow he takes makes him harder to stop.",
+      "tier": 3,
+      "stats": {
+        "might": 35,
+        "dexterity": 15,
+        "vitality": 30,
+        "intelligence": 10,
+        "reflex": 10
+      },
+      "skills": [
+        "Dual-Wield Mastery",
+        "Quick Hands",
+        "Conduit"
+      ],
+      "equipment": {
+        "armor": "Tundra Regalia",
+        "mainHand": "Gatecrasher",
+        "offHand": "Iron Breaker"
+      },
+      "appearanceFrom": "Berserker",
+      "unlock": {
+        "difficulty": 7
+      }
     }
   ]
 }
