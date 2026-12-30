@@ -7,16 +7,17 @@
       "description": "Freeze the whole field, shatter it with novas, then act again.",
       "tier": 3,
       "stats": {
-        "might": 4,
+        "might": 13,
         "dexterity": 8,
-        "vitality": 12,
-        "intelligence": 20,
-        "reflex": 6
+        "vitality": 8,
+        "intelligence": 13,
+        "reflex": 8
       },
       "skills": [
         "Master Of Ice",
         "Mass Freeze",
-        "Icefall"
+        "Icefall",
+        "Frost Nova"
       ],
       "equipment": {
         "armor": "Ice Garb",
@@ -32,20 +33,22 @@
     {
       "id": "glacial-bulwark",
       "name": "Permafrost Colossus",
-      "description": "Intelligence becomes armor, and armor becomes cold damage.",
+      "description": "Intelligence becomes armor, and everything that strikes it pays for it.",
       "tier": 3,
       "stats": {
-        "might": 4,
-        "dexterity": 4,
-        "vitality": 16,
-        "intelligence": 20,
-        "reflex": 6
+        "might": 10,
+        "dexterity": 8,
+        "vitality": 10,
+        "intelligence": 14,
+        "reflex": 8
       },
       "skills": [
+        "Indestructible",
         "Invulnerable Winter",
-        "Diamond Ice",
         "Body and Soul",
-        "Chain Frost"
+        "Diamond Ice",
+        "Frost Armor",
+        "Ice Lance"
       ],
       "equipment": {
         "armor": "Breastplate",
@@ -61,19 +64,22 @@
     {
       "id": "avatar-of-storm",
       "name": "Skybreaker",
-      "description": "Two actions a turn, and every spark can call down another bolt.",
+      "description": "Every spark feeds the storm. Charge Ball Lightning, then let one strike release it all.",
       "tier": 3,
       "stats": {
-        "might": 4,
+        "might": 13,
         "dexterity": 8,
-        "vitality": 12,
-        "intelligence": 20,
-        "reflex": 6
+        "vitality": 8,
+        "intelligence": 13,
+        "reflex": 8
       },
       "skills": [
-        "Conduit",
         "Energy Cannon",
-        "Stormbringer I"
+        "Twister",
+        "Conduit",
+        "Stormbringer I",
+        "Stormbringer II",
+        "Heavy Rains"
       ],
       "equipment": {
         "armor": "Canary Coat",
@@ -92,11 +98,11 @@
       "description": "Intelligence is crit. Overload guarantees it.",
       "tier": 3,
       "stats": {
-        "might": 4,
+        "might": 12,
         "dexterity": 10,
-        "vitality": 10,
-        "intelligence": 20,
-        "reflex": 6
+        "vitality": 8,
+        "intelligence": 12,
+        "reflex": 8
       },
       "skills": [
         "Heavy Rains",
@@ -121,11 +127,11 @@
       "description": "Ice buys actions, lightning spends them.",
       "tier": 3,
       "stats": {
-        "might": 4,
+        "might": 13,
         "dexterity": 8,
-        "vitality": 12,
-        "intelligence": 20,
-        "reflex": 6
+        "vitality": 8,
+        "intelligence": 13,
+        "reflex": 8
       },
       "skills": [
         "Conduit",
@@ -150,10 +156,10 @@
       "description": "Stand still, stand far away, and ignore their armor.",
       "tier": 3,
       "stats": {
-        "might": 8,
-        "dexterity": 20,
-        "vitality": 10,
-        "intelligence": 4,
+        "might": 13,
+        "dexterity": 13,
+        "vitality": 8,
+        "intelligence": 8,
         "reflex": 8
       },
       "skills": [
@@ -178,10 +184,10 @@
       "description": "Two pistols, a fistful of free shots, and a mark that grows with each.",
       "tier": 3,
       "stats": {
-        "might": 8,
-        "dexterity": 20,
-        "vitality": 10,
-        "intelligence": 4,
+        "might": 13,
+        "dexterity": 13,
+        "vitality": 8,
+        "intelligence": 8,
         "reflex": 8
       },
       "skills": [
@@ -207,17 +213,19 @@
       "description": "Double the health, turn the health into shadow damage, drink it back.",
       "tier": 3,
       "stats": {
-        "might": 4,
-        "dexterity": 6,
-        "vitality": 22,
-        "intelligence": 12,
-        "reflex": 6
+        "might": 10,
+        "dexterity": 8,
+        "vitality": 16,
+        "intelligence": 8,
+        "reflex": 8
       },
       "skills": [
         "Child of the Abyss",
         "Endless Night",
         "Soul Crush",
-        "Thirst I"
+        "Thirst I",
+        "Thirst II",
+        "Quick Hands"
       ],
       "equipment": {
         "armor": "Stone Wraps",
@@ -233,27 +241,30 @@
     {
       "id": "dragonblood-lycan",
       "name": "Fangwyrm",
-      "description": "Two Tier 5 beasts in one body. Tear in as a Dire Werewolf, finish as a dragon.",
+      "description": "Five dragons in one bloodline. Pick the wrath that fits, then drink back every wound.",
       "tier": 3,
       "stats": {
-        "might": 18,
+        "might": 14,
         "dexterity": 8,
-        "vitality": 14,
-        "intelligence": 4,
-        "reflex": 6
+        "vitality": 12,
+        "intelligence": 8,
+        "reflex": 8
       },
       "skills": [
-        "Shapeshift Dire Werewolf",
         "Shapeshift Dragonkin",
-        "Skin Walker"
+        "Skin Walker",
+        "Thirst I",
+        "Thirst II",
+        "Evolution",
+        "Natural Selection"
       ],
       "equipment": {
         "armor": "Animal Furs",
         "mainHand": "Blade Fist",
         "offHand": "Steel Knuckles",
-        "amulet": "Wolf Charm"
+        "amulet": "Vial of Blood"
       },
-      "appearanceFrom": "Lycan",
+      "appearanceFrom": "Avatar of Flame",
       "unlock": {
         "difficulty": 6
       }
@@ -264,11 +275,11 @@
       "description": "Raise the dead for free, then blow them up.",
       "tier": 3,
       "stats": {
-        "might": 14,
-        "dexterity": 4,
-        "vitality": 10,
-        "intelligence": 16,
-        "reflex": 6
+        "might": 13,
+        "dexterity": 8,
+        "vitality": 8,
+        "intelligence": 13,
+        "reflex": 8
       },
       "skills": [
         "Lich Lord",
@@ -293,17 +304,21 @@
       "description": "Call the biggest beasts in the forest and grow stronger with every one.",
       "tier": 3,
       "stats": {
-        "might": 14,
+        "might": 13,
         "dexterity": 8,
         "vitality": 8,
-        "intelligence": 14,
-        "reflex": 6
+        "intelligence": 13,
+        "reflex": 8
       },
       "skills": [
         "Nature Summoning III",
         "Ecosystem",
         "Nature Summoning II",
-        "Faerie Swarm"
+        "Faerie Swarm",
+        "Lich Lord",
+        "Nature Summoning I",
+        "Necromancer I",
+        "Necromancer II"
       ],
       "equipment": {
         "armor": "Traveler's Coat",

@@ -15,7 +15,7 @@ namespace SignatureFortunes
     /// Gives each custom roguelike class one or more permanent, built-in fortunes that use no fortune slot.
     /// The fortune is the game's own status, so it levels, grants skills and syncs as normal.
     /// </summary>
-    [BepInPlugin(Id, "Signature Fortunes", "1.4.0")]
+    [BepInPlugin(Id, "Signature Fortunes", "1.6.0")]
     [BepInDependency("bfivealive.stolenrealm.roguelikeclassesmod", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -30,7 +30,7 @@ namespace SignatureFortunes
 
             // Applied one at a time, so a game update that breaks one leaves the rest working.
             var harmony = new Harmony(Id);
-            foreach (Type patch in new[] { typeof(SyncPatch), typeof(LoadPatch), typeof(TilePatch), typeof(TierLabelPatch), typeof(TooltipPatch), typeof(EquipPatch) })
+            foreach (Type patch in new[] { typeof(SyncPatch), typeof(LoadPatch), typeof(TilePatch), typeof(TierLabelPatch), typeof(TooltipPatch), typeof(EquipPatch), typeof(PresetPatch) })
             {
                 try { harmony.PatchAll(patch); }
                 catch (Exception e) { Log.LogError(patch.Name + " could not be applied: " + e); }
@@ -50,13 +50,13 @@ namespace SignatureFortunes
         {
             new[] { "avatar-of-frost",   "The Last Winter",      "Frozen Lich Heart" },
             new[] { "glacial-bulwark",   "Permafrost Colossus",  "Emblem of the Iron Fortress" },
-            new[] { "avatar-of-storm",   "Skybreaker",           "Ball Lightning" },
+            new[] { "avatar-of-storm",   "Skybreaker",           "Ball Lightning; Overflowing Energy" },
             new[] { "stormcrit",         "Stormjudge",           "Overflowing Energy" },
             new[] { "stormfrost",        "Whiteout",             "Elemental Equilibrium" },
             new[] { "deadeye",           "Horizon's End",        "Crystal Ball" },
             new[] { "gunslinger",        "Sixgun Revenant",      "Point Blank" },
             new[] { "avatar-of-night",   "The Hollow Moon",      "Drop of Shadow" },
-            new[] { "dragonblood-lycan", "Fangwyrm",             "Bloodied Bargain" },
+            new[] { "dragonblood-lycan", "Fangwyrm",             "Ebony Dragon Scale; Ivory Dragon Scale" },
             new[] { "bone-martyr",       "The Bone Martyr",      "Unholy Sacrifice; Drop of Shadow" },
             new[] { "wild-hunt",         "The Wild Hunt",        "Mark of the Alpha" },
             new[] { SuperMadMage,        "The Archmage",         "Elemental Equilibrium; Soul of Fire; Frozen Lich Heart" },
@@ -97,7 +97,71 @@ namespace SignatureFortunes
                 Entries[d[0]] = config.Bind("Fortunes", d[0], d[2],
                     "Built-in fortune for " + d[1] + ". Any name from SignatureFortunes-list.txt, several separated by semicolons; leave empty for none. Restart the game after changing it.");
             }
+
+            // A config made by an older version still holds the old defaults, which would hide the new ones.
+            // Done once each, so anyone who picks the old fortune again afterwards keeps it.
+            ConfigEntry<int> version = config.Bind("Internal", "ConfigVersion", 0, "Used by the mod to update old settings once. Leave it alone.");
+            if (version.Value < 1)
+                Upgrade("dragonblood-lycan", "Bloodied Bargain");
+            if (version.Value < 2)
+                Upgrade("avatar-of-storm", "Ball Lightning");
+            if (version.Value < 2)
+                version.Value = 2;
         }
+
+        private static void Upgrade(string id, string oldDefault)
+        {
+            ConfigEntry<string> entry = Entries[id];
+            if (string.Equals(entry.Value?.Trim(), oldDefault, StringComparison.OrdinalIgnoreCase))
+                entry.Value = (string)entry.DefaultValue;
+        }
+
+        // Stormjudge was merged into Skybreaker. A saved character looks its class up when it levels or retries and
+        // breaks without it, so the class stays loaded and only leaves the list of classes to pick.
+        private static readonly HashSet<string> Retired = new HashSet<string>(StringComparer.Ordinal) { "stormcrit" };
+
+        // Classes that also get the innate passive of one of the game's own classes, by that class's asset name.
+        // The game reads it from the class itself every time it works out a stat, so loading, levelling and retrying need nothing more.
+        private static readonly Dictionary<string, string> Innate = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "glacial-bulwark", "T2_Bulwark" }, // Return Damage Physical each level
+        };
+
+        private static CharacterPresetFile[] prepared;
+
+        internal static void Prepare(CharacterPresetFile[] presets)
+        {
+            if (presets == null || ReferenceEquals(presets, prepared))
+                return;
+            prepared = presets;
+
+            foreach (CharacterPresetFile preset in presets)
+            {
+                string id = IdOf(preset);
+                if (id == null)
+                    continue;
+                if (Retired.Contains(id))
+                    preset.PresetType = NoMode;
+                if (Innate.TryGetValue(id, out string from))
+                    CopyInnate(preset, presets.FirstOrDefault(p => p != null && p.name == from), from);
+            }
+        }
+
+        private static void CopyInnate(CharacterPresetFile preset, CharacterPresetFile source, string from)
+        {
+            SpecialPresetInfo[] passives = source?.SpecialPresetInfo ?? new SpecialPresetInfo[0];
+            if (passives.Length == 0)
+            {
+                Plugin.Log.LogWarning(IdOf(preset) + " did not get the passive of " + from + ": not found.");
+                return;
+            }
+            SpecialPresetInfo[] current = preset.SpecialPresetInfo ?? new SpecialPresetInfo[0];
+            preset.SpecialPresetInfo = passives.Concat(current.Except(passives)).ToArray();
+            Plugin.Log.LogInfo(IdOf(preset) + " also has the passive of " + from + ": " + string.Join(", ", passives.Select(p => p.Title).ToArray()));
+        }
+
+        // Neither campaign nor roguelike, so neither class list shows it. The lookup by id ignores the mode.
+        internal const GameMode NoMode = (GameMode)(-1);
 
         private static string IdOf(CharacterPresetFile preset)
         {
@@ -417,5 +481,15 @@ namespace SignatureFortunes
                 return true;
             }
         }
+    }
+
+    [HarmonyPatch]
+    internal static class PresetPatch
+    {
+        // Last, so it runs after Roguelike Classes Mod has added its classes to the same list.
+        [HarmonyPatch(typeof(Game), nameof(Game.CharacterPresetFiles), MethodType.Getter)]
+        [HarmonyPostfix]
+        [HarmonyPriority(Priority.Last)]
+        private static void AfterPresets(CharacterPresetFile[] __result) => Guard.Safely("Preparing the classes", () => Signatures.Prepare(__result));
     }
 }

@@ -1,8 +1,8 @@
 {
   "name": "Earned_Legends",
-  "version_number": "1.1.0",
+  "version_number": "1.5.0",
   "website_url": "",
-  "description": "The End Game Legends pack: thirteen roguelike classes to unlock at difficulty 6 and 7, each with built-in fortunes. Includes Roguelike Classes Mod 0.5.1 by BFiveAlive (MIT). Fortune code written by AI (Claude).",
+  "description": "The End Game Legends pack: twelve roguelike classes to unlock at difficulty 6 and 7, each with built-in fortunes. Includes Roguelike Classes Mod 0.5.1 by BFiveAlive (MIT). Fortune code written by AI (Claude).",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2305"
   ]
